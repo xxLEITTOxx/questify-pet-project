@@ -1,19 +1,22 @@
 import React, { useState } from "react";
+import axios from "axios";
 import css from "./LandingPage.module.css";
 import toast from "react-hot-toast";
-import { authService } from "../services/authService";
+import { authService } from "../../services/authService";
+import { getApiErrorMessage } from "../../api/api";
 import PromoQuestCards from "../PromoQuestCards/PromoQuestCards";
-import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function LandingPage() {
     const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const validateForm = () => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (!emailRegex.test(email)) {
+        if (!emailRegex.test(email.trim())) {
             toast.error(
                 "Неправильный формат почты. Пожалуйста, повторите ввод."
             );
@@ -33,30 +36,53 @@ export default function LandingPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!validateForm()) {
+        if (isSubmitting || !validateForm()) {
             return;
         }
 
+        const trimmedEmail = email.trim();
+        setIsSubmitting(true);
+
         try {
-            // Попытка авторизации
-            const loginResponse = await authService.login({ email, password });
+            const loginResponse = await authService.login({
+                email: trimmedEmail,
+                password,
+            });
             login(loginResponse.data);
             toast.success("Авторизация прошла успешно!");
-        } catch {
+        } catch (loginError: unknown) {
+            const isNetworkOrServerError =
+                axios.isAxiosError(loginError) &&
+                (!loginError.response || loginError.response.status >= 500);
+
+            if (isNetworkOrServerError) {
+                toast.error(
+                    getApiErrorMessage(
+                        loginError,
+                        "Ошибка соединения с сервером."
+                    )
+                );
+                return;
+            }
+
             try {
-                // Если авторизация не удалась, попытка регистрации
-                await authService.register({ email, password });
+                await authService.register({ email: trimmedEmail, password });
                 toast.success("Вы зарегистрировались, спасибо за регистрацию.");
-                // Автоматически авторизуем после успешной регистрации
                 const newLoginResponse = await authService.login({
-                    email,
+                    email: trimmedEmail,
                     password,
                 });
                 login(newLoginResponse.data);
-            } catch {
-                // Если и регистрация не удалась
-                toast.error("Ошибка! Проверьте введенные данные.");
+            } catch (registerError: unknown) {
+                toast.error(
+                    getApiErrorMessage(
+                        registerError,
+                        "Ошибка! Проверьте введенные данные."
+                    )
+                );
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -77,23 +103,35 @@ export default function LandingPage() {
                         >
                             <div className={css.inputWrapper}>
                                 <input
+                                    id="login-email"
+                                    name="email"
                                     type="email"
                                     className={css.usernameInput}
                                     placeholder="Your email..."
+                                    aria-label="Email address"
+                                    autoComplete="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                 />
                                 <input
+                                    id="login-password"
+                                    name="password"
                                     type="password"
                                     className={css.usernameInput}
                                     placeholder="Your password..."
+                                    aria-label="Password"
+                                    autoComplete="current-password"
                                     value={password}
                                     onChange={(e) =>
                                         setPassword(e.target.value)
                                     }
                                 />
                             </div>
-                            <button type="submit" className={css.goButton}>
+                            <button
+                                type="submit"
+                                className={css.goButton}
+                                disabled={isSubmitting}
+                            >
                                 go!
                             </button>
                         </form>

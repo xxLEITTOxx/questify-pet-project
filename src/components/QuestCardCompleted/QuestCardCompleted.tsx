@@ -1,14 +1,15 @@
 import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { cardService } from "../services/cardService";
-import type { CardData } from "../types/card";
-import { useOnClickOutside } from "../hooks/useOnClickOutside";
+import { cardService } from "../../services/cardService";
+import { getApiErrorMessage } from "../../api/api";
+import type { CardData } from "../../types/card";
+import { useOnClickOutside } from "../../hooks/useOnClickOutside";
 import QuestCardModalDelete from "../QuestCardModalDelete/QuestCardModalDelete";
 import css from "./QuestCardCompleted.module.css";
 import { MdArrowForward } from "react-icons/md";
 import vectorLogo from "../../assets/award.svg";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 interface QuestCardCompletedProps {
     cardData: CardData;
@@ -21,8 +22,11 @@ export default function QuestCardCompleted({
     const cardRef = useRef<HTMLDivElement>(null);
     const queryClient = useQueryClient();
 
-    useOnClickOutside(cardRef, () => setIsConfirmingDelete(false));
-    // Используем новый хук для закрытия по Escape
+    useOnClickOutside(cardRef, () => {
+        if (isConfirmingDelete) {
+            setIsConfirmingDelete(false);
+        }
+    });
     useEscapeKey(() => setIsConfirmingDelete(false), isConfirmingDelete);
 
     const deleteMutation = useMutation({
@@ -31,10 +35,8 @@ export default function QuestCardCompleted({
             toast.success("Completed quest removed!");
             queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
-        onError: (error: any) => {
-            toast.error(
-                error.response?.data?.message || "Failed to remove quest"
-            );
+        onError: (error: unknown) => {
+            toast.error(getApiErrorMessage(error, "Failed to remove quest"));
         },
     });
 

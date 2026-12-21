@@ -258,3 +258,15 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
     text-align: right;
     color: #00d7ff;
 }
+
+.difficultyEasy {
+    background-color: #00d7ff;
+}
+
+.difficultyNormal {
+    background-color: #24d40c;
+}
+
+.difficultyHard {
+    background-color: #db0837;
+}

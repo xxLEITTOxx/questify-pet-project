@@ -156,3 +156,57 @@
     text-align: right;
     color: #00d7ff;
 }
+
+.readOnly:hover,
+.readOnly:focus {
+    cursor: default;
+}
+
+.iconButton {
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.fireIcon {
+    margin-left: 8px;
+}
+
+.difficultyEasy {
+    background-color: #00d7ff;
+}
+
+.difficultyNormal {
+    background-color: #24d40c;
+}
+
+.difficultyHard {
+    background-color: #db0837;
+}
+
+.categoryStuff {
+    background-color: #b9c3c8;
+}
+
+.categoryFamily {
+    background-color: #ffe6d3;
+}
+
+.categoryHealth {
+    background-color: #cdf7ff;
+}
+
+.categoryLearning {
+    background-color: #fff6c0;
+}
+
+.categoryLeisure {
+    background-color: #f8d2ff;
+}
+
+.categoryWork {
+    background-color: #d3f6ce;
+}
